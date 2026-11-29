@@ -1,0 +1,13 @@
+{
+  "appId": "com.officestudio.editor",
+  "appName": "Office Studio",
+  "webDir": "web",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

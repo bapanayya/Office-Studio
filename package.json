@@ -1,0 +1,34 @@
+{
+  "name": "office-studio",
+  "version": "1.0.0",
+  "description": "Offline-first Excel, Word, and PowerPoint editor for Web and Android with custom-name export",
+  "main": "web/index.html",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/office-engines.test.js",
+    "serve": "node scripts/serve.js",
+    "sync:android": "node scripts/sync-android.js"
+  },
+  "keywords": [
+    "office",
+    "excel",
+    "xlsx",
+    "word",
+    "docx",
+    "powerpoint",
+    "pptx",
+    "android",
+    "capacitor",
+    "editor"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  }
+}

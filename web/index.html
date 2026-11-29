@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Office Studio — Spreadsheets, Word &amp; PowerPoint Editor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23185abd'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='bold' font-size='28' fill='white'%3EOS%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Unified App Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-home" class="brand-btn" title="Home / All Documents">
+          <span class="brand-icon">OS</span>
+          <span class="brand-text">Office Studio</span>
+        </button>
+
+        <span id="doc-badge" class="doc-badge hidden"></span>
+        <input id="doc-title-input" class="doc-title-input hidden" type="text" placeholder="Document name" aria-label="Document title" />
+        <span id="dirty-indicator" class="dirty-pill hidden">• Unsaved</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-open-file" class="btn" title="Open .xlsx, .xls, .csv, .docx, .pptx (Ctrl+O)">
+          <span>📂</span><span class="btn-label-hide-sm">Open</span>
+        </button>
+        <button id="btn-save-as" class="btn btn-primary hidden" title="Save with custom filename (Ctrl+S)">
+          <span>💾</span><span>Save As...</span>
+        </button>
+        <button id="btn-share-doc" class="btn hidden" title="Share file">
+          <span>↗</span><span class="btn-label-hide-sm">Share</span>
+        </button>
+        <button id="btn-theme" class="btn btn-icon" title="Toggle Dark/Light Theme">🌓</button>
+      </div>
+    </header>
+
+    <input id="hidden-file-input" type="file" accept=".xlsx,.xls,.csv,.ods,.docx,.pptx" class="hidden" />
+    <input id="hidden-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- 1. Home / Launcher View -->
+      <section id="view-home" class="home-view">
+        <div class="home-container">
+          <div class="hero-card">
+            <div class="hero-text">
+              <h1>Office Studio for Web &amp; Android</h1>
+              <p>Open, edit, and export <strong>Excel spreadsheets</strong> (<code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>), <strong>Word documents</strong> (<code>.docx</code>), and <strong>PowerPoint presentations</strong> (<code>.pptx</code>) 100% offline — and save every file with your own custom name.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button id="btn-hero-open" class="btn btn-primary">📂 Open File from Device</button>
+              <a id="btn-download-apk" class="btn" href="https://github.com/bapanayya/Office-Studio/releases/latest/download/OfficeStudio.apk" target="_blank" rel="noopener" style="text-decoration:none;">📱 Android APK</a>
+            </div>
+          </div>
+
+          <div id="home-dropzone" class="dropzone" tabindex="0">
+            <h3>Drop any Office file here, or tap to browse</h3>
+            <p>Supports <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>, <code>.docx</code>, and <code>.pptx</code></p>
+            <span class="btn">Choose File</span>
+          </div>
+
+          <div>
+            <h2 class="section-title">Create New or Try Interactive Template</h2>
+            <div class="cards-grid">
+              <div class="action-card">
+                <div class="card-header">
+                  <div class="app-pill-icon excel">X</div>
+                  <div>
+                    <h4>Spreadsheet (Excel)</h4>
+                    <span>Formulas, multi-sheet, .xlsx &amp; .csv</span>
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn" data-new-type="spreadsheet" data-template="blank">+ Blank Sheet</button>
+                  <button class="btn" data-new-type="spreadsheet" data-template="sample">Budget Sample</button>
+                </div>
+              </div>
+
+              <div class="action-card">
+                <div class="card-header">
+                  <div class="app-pill-icon word">W</div>
+                  <div>
+                    <h4>Word Document</h4>
+                    <span>Rich text, headings, tables, images (.docx)</span>
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn" data-new-type="word" data-template="blank">+ Blank Doc</button>
+                  <button class="btn" data-new-type="word" data-template="sample">Proposal Sample</button>
+                </div>
+              </div>
+
+              <div class="action-card">
+                <div class="card-header">
+                  <div class="app-pill-icon ppt">P</div>
+                  <div>
+                    <h4>PowerPoint Deck</h4>
+                    <span>Slides, shapes, images, notes (.pptx)</span>
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn" data-new-type="powerpoint" data-template="blank">+ Blank Deck</button>
+                  <button class="btn" data-new-type="powerpoint" data-template="sample">Review Sample</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="recent-section" class="hidden">
+            <h2 class="section-title">Recent Offline Drafts</h2>
+            <div id="recent-list" class="recent-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Spreadsheet Editor View -->
+      <section id="view-spreadsheet" class="editor-view hidden">
+        <div class="ribbon-bar">
+          <div class="ribbon-group">
+            <button id="xl-bold" class="tool-btn" title="Bold cell"><b>B</b></button>
+            <button id="xl-italic" class="tool-btn" title="Italic cell"><i>I</i></button>
+            <button id="xl-align-left" class="tool-btn" title="Align Left">⬅</button>
+            <button id="xl-align-center" class="tool-btn" title="Align Center">⬌</button>
+            <button id="xl-align-right" class="tool-btn" title="Align Right">➡</button>
+            <label title="Cell Fill Color" style="display:inline-flex;align-items:center;gap:2px;font-size:11px;">
+              🎨<input id="xl-bg-color" type="color" class="tool-color" value="#ffffff" />
+            </label>
+            <label title="Text Color" style="display:inline-flex;align-items:center;gap:2px;font-size:11px;">
+              A<input id="xl-text-color" type="color" class="tool-color" value="#0f172a" />
+            </label>
+          </div>
+          <div class="ribbon-group">
+            <button id="xl-add-row" class="tool-btn">+ Row</button>
+            <button id="xl-del-row" class="tool-btn">- Row</button>
+            <button id="xl-add-col" class="tool-btn">+ Col</button>
+            <button id="xl-del-col" class="tool-btn">- Col</button>
+          </div>
+          <div class="ribbon-group">
+            <button id="xl-sort-asc" class="tool-btn" title="Sort column A to Z">Sort A→Z</button>
+            <button id="xl-sort-desc" class="tool-btn" title="Sort column Z to A">Sort Z→A</button>
+            <button id="xl-find-btn" class="tool-btn" title="Find &amp; Replace">🔍 Find</button>
+          </div>
+        </div>
+
+        <div class="formula-bar">
+          <div id="xl-cell-ref" class="cell-ref-box">A1</div>
+          <span class="fx-label">fx</span>
+          <input id="xl-formula-input" class="formula-input" type="text" placeholder="Enter value or formula (e.g. =SUM(B2:B6))" />
+        </div>
+
+        <div id="xl-grid-container" class="sheet-scroll"></div>
+
+        <div id="xl-sheet-tabs" class="sheet-tabs-bar"></div>
+      </section>
+
+      <!-- 3. Word Document Editor View -->
+      <section id="view-word" class="editor-view hidden">
+        <div class="ribbon-bar">
+          <div class="ribbon-group">
+            <select id="wd-block-style" class="tool-select" title="Paragraph style">
+              <option value="P">Normal Text</option>
+              <option value="H1">Heading 1</option>
+              <option value="H2">Heading 2</option>
+              <option value="H3">Heading 3</option>
+            </select>
+            <select id="wd-font-size" class="tool-select" title="Font size">
+              <option value="3">12 pt</option>
+              <option value="4">14 pt</option>
+              <option value="5">18 pt</option>
+              <option value="6">24 pt</option>
+              <option value="2">10 pt</option>
+            </select>
+          </div>
+          <div class="ribbon-group">
+            <button class="tool-btn" data-cmd="bold" title="Bold"><b>B</b></button>
+            <button class="tool-btn" data-cmd="italic" title="Italic"><i>I</i></button>
+            <button class="tool-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+            <button class="tool-btn" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+            <label title="Text Color" style="display:inline-flex;align-items:center;gap:2px;font-size:11px;">
+              A<input id="wd-text-color" type="color" class="tool-color" value="#0f172a" />
+            </label>
+            <label title="Highlight Color" style="display:inline-flex;align-items:center;gap:2px;font-size:11px;">
+              🖍<input id="wd-bg-color" type="color" class="tool-color" value="#fef08a" />
+            </label>
+          </div>
+          <div class="ribbon-group">
+            <button class="tool-btn" data-cmd="justifyLeft" title="Align Left">⬅</button>
+            <button class="tool-btn" data-cmd="justifyCenter" title="Center">⬌</button>
+            <button class="tool-btn" data-cmd="justifyRight" title="Align Right">➡</button>
+            <button class="tool-btn" data-cmd="justifyFull" title="Justify">☰</button>
+          </div>
+          <div class="ribbon-group">
+            <button class="tool-btn" data-cmd="insertUnorderedList" title="Bulleted List">• List</button>
+            <button class="tool-btn" data-cmd="insertOrderedList" title="Numbered List">1. List</button>
+            <button id="wd-insert-table" class="tool-btn" title="Insert Table">⊞ Table</button>
+            <button id="wd-insert-image" class="tool-btn" title="Insert Image">🖼 Image</button>
+          </div>
+          <div class="ribbon-group">
+            <button class="tool-btn" data-cmd="undo" title="Undo">↩</button>
+            <button class="tool-btn" data-cmd="redo" title="Redo">↪</button>
+          </div>
+        </div>
+
+        <div class="word-scroll">
+          <div id="wd-editor" class="word-page" contenteditable="true" spellcheck="true"></div>
+        </div>
+
+        <div class="statusbar">
+          <span id="wd-stats">0 words • 0 characters</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;">
+            Zoom <input id="wd-zoom" type="range" min="75" max="135" value="100" />
+            <span id="wd-zoom-val">100%</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. PowerPoint Presentation Studio -->
+      <section id="view-powerpoint" class="editor-view hidden">
+        <div class="ribbon-bar">
+          <div class="ribbon-group">
+            <select id="ppt-new-preset" class="tool-select" title="New Slide Layout">
+              <option value="titleContent">Title &amp; Content</option>
+              <option value="title">Title Slide</option>
+              <option value="twoColumn">Two Columns</option>
+              <option value="blank">Blank Slide</option>
+            </select>
+            <button id="ppt-add-slide" class="tool-btn">+ Slide</button>
+            <button id="ppt-dup-slide" class="tool-btn">⧉ Duplicate</button>
+            <button id="ppt-del-slide" class="tool-btn">🗑 Del Slide</button>
+          </div>
+          <div class="ribbon-group">
+            <button id="ppt-add-text" class="tool-btn">+ Text</button>
+            <button id="ppt-add-shape" class="tool-btn">+ Shape</button>
+            <button id="ppt-add-image" class="tool-btn">+ Image</button>
+            <button id="ppt-add-table" class="tool-btn">+ Table</button>
+            <label title="Slide Background" style="display:inline-flex;align-items:center;gap:3px;font-size:12px;">
+              BG<input id="ppt-slide-bg" type="color" class="tool-color" value="#ffffff" />
+            </label>
+          </div>
+          <div id="ppt-el-inspector" class="ribbon-group hidden">
+            <select id="ppt-el-font" class="tool-select" title="Font Size">
+              <option value="12">12pt</option>
+              <option value="16">16pt</option>
+              <option value="20">20pt</option>
+              <option value="26">26pt</option>
+              <option value="32">32pt</option>
+              <option value="40">40pt</option>
+            </select>
+            <button id="ppt-el-bold" class="tool-btn"><b>B</b></button>
+            <button id="ppt-el-italic" class="tool-btn"><i>I</i></button>
+            <button id="ppt-el-align-l" class="tool-btn">L</button>
+            <button id="ppt-el-align-c" class="tool-btn">C</button>
+            <button id="ppt-el-align-r" class="tool-btn">R</button>
+            <label title="Text Color" style="display:inline-flex;align-items:center;gap:2px;font-size:11px;">
+              A<input id="ppt-el-color" type="color" class="tool-color" value="#0f172a" />
+            </label>
+            <label title="Shape Fill" style="display:inline-flex;align-items:center;gap:2px;font-size:11px;">
+              Fill<input id="ppt-el-fill" type="color" class="tool-color" value="#e0f2fe" />
+            </label>
+            <button id="ppt-el-clear-fill" class="tool-btn" title="Transparent Fill">No Fill</button>
+            <button id="ppt-el-delete" class="tool-btn" style="color:#dc2626;">✕ Del</button>
+          </div>
+          <div class="ribbon-group">
+            <button id="ppt-present" class="tool-btn" style="background:var(--accent-ppt-soft);color:var(--accent-ppt);">▶ Present</button>
+          </div>
+        </div>
+
+        <div class="ppt-layout">
+          <aside id="ppt-thumbnails" class="ppt-sidebar"></aside>
+          <div class="ppt-main">
+            <div class="ppt-stage-wrap">
+              <div id="ppt-stage" class="slide-canvas"></div>
+            </div>
+            <div class="ppt-notes-drawer">
+              <label for="ppt-notes-input">Speaker Notes</label>
+              <textarea id="ppt-notes-input" class="ppt-notes-input" placeholder="Add presenter notes for this slide..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Save With Custom Name Modal -->
+  <div id="save-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="save-modal-title">Save Document With Custom Name</h3>
+        <button id="save-modal-close" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+
+      <div>
+        <label class="field-label" for="save-custom-name">Custom File Name</label>
+        <input id="save-custom-name" class="field-input" type="text" placeholder="Enter custom filename" />
+      </div>
+
+      <div>
+        <label class="field-label" for="save-format-select">Output Format</label>
+        <select id="save-format-select" class="field-select"></select>
+      </div>
+
+      <div class="filename-preview-box">
+        <span>Output file:</span>
+        <code id="save-filename-preview">Untitled.xlsx</code>
+      </div>
+
+      <div class="modal-actions">
+        <button id="save-modal-cancel" class="btn">Cancel</button>
+        <button id="save-modal-saf" class="btn hidden">📁 Choose Folder</button>
+        <button id="save-modal-confirm" class="btn btn-primary">💾 Save File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Find & Replace Modal (Spreadsheet) -->
+  <div id="find-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Find &amp; Replace in Sheet</h3>
+        <button id="find-modal-close" class="btn btn-icon">✕</button>
+      </div>
+      <div>
+        <label class="field-label" for="find-query">Find text</label>
+        <input id="find-query" class="field-input" type="text" placeholder="Search value..." />
+      </div>
+      <div>
+        <label class="field-label" for="replace-query">Replace with</label>
+        <input id="replace-query" class="field-input" type="text" placeholder="Replacement value..." />
+      </div>
+      <div class="modal-actions">
+        <button id="find-next-btn" class="btn">Find Next</button>
+        <button id="replace-all-btn" class="btn btn-primary">Replace All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Presenter Overlay -->
+  <div id="presenter-overlay" class="presenter-overlay hidden">
+    <div id="presenter-stage" class="presenter-stage"></div>
+    <div class="presenter-controls">
+      <button id="pres-prev" class="btn">◀ Prev</button>
+      <span id="pres-counter">1 / 1</span>
+      <button id="pres-next" class="btn">Next ▶</button>
+      <button id="pres-exit" class="btn">✕ Exit</button>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <!-- Offline Vendor Libraries -->
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
