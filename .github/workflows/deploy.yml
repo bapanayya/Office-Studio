@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v5
 
       - name: Prepare Static Site Artifact
         run: |
@@ -57,7 +57,7 @@ jobs:
           curl -L -f -s -o site/downloads/OfficeStudio.apk https://github.com/bapanayya/Office-Studio/releases/latest/download/OfficeStudio.apk || true
 
       - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: './site'
 
